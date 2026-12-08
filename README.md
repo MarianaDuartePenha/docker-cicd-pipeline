@@ -1,6 +1,6 @@
 # 05 — Docker / CI-CD com consequência (loja_01)
 
-[![CI](https://github.com/loja01/docker-cicd-pipeline/actions/workflows/ci.yml/badge.svg)](../../actions)
+[![CI](https://github.com/MarianaDuartePenha/docker-cicd-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/MarianaDuartePenha/docker-cicd-pipeline/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.15-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
