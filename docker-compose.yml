@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:18.1-alpine
+    environment:
+      POSTGRES_USER: loja01
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: loja01
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loja01 -d loja01"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    profiles: ["tools"]
+    build:
+      context: .
+    command: ["python", "-m", "pipeline_demo.migrate"]
+    environment:
+      APP_ENV: production
+      APP_DATABASE_URL: postgresql+psycopg://loja01:${POSTGRES_PASSWORD}@db:5432/loja01
+      APP_API_KEY: ${APP_API_KEY:?defina APP_API_KEY no .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build:
+      context: .
+    environment:
+      APP_ENV: production
+      APP_DATABASE_URL: postgresql+psycopg://loja01:${POSTGRES_PASSWORD}@db:5432/loja01
+      APP_API_KEY: ${APP_API_KEY:?defina APP_API_KEY no .env}
+      APP_API_KEY_SCOPES: shipping:quote
+      APP_AUTO_MIGRATE: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  pgdata:

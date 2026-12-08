@@ -1,0 +1,84 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pipeline-demo"
+version = "1.0.0"
+description = "Serviço de cotação de frete da loja_01 com Docker multi-stage e pipeline CI/CD com gates."
+readme = "README.md"
+requires-python = ">=3.15"
+license = { text = "MIT" }
+authors = [{ name = "Portfólio loja_01" }]
+dependencies = [
+  "fastapi==0.165.2",
+  "uvicorn[standard]==0.56.0",
+  "pydantic==2.14.4",
+  "pydantic-settings==2.16.4",
+  "sqlalchemy==2.1.10",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]==3.3.9"]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "httpx==0.29.0",
+  "ruff==0.17.6",
+  "mypy==2.4.1",
+  "bandit==1.9.4",
+  "pip-audit==2.10.1",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pipeline_demo"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "-ra --strict-markers --strict-config"
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = [
+  "unit: testes rápidos e sem I/O",
+  "integration: testes com banco SQLite efêmero",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["pipeline_demo"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 80
+exclude_lines = [
+  "pragma: no cover",
+  "if TYPE_CHECKING:",
+  "raise NotImplementedError",
+]
+
+[tool.ruff]
+target-version = "py315"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "SIM", "ASYNC", "S", "RUF"]
+ignore = [
+  "S101",   # assert é aceitável em testes
+  "S105",   # nomes de constantes de teste
+  "RUF012", # ClassVar em Protocol é ruído neste projeto
+  "N818",   # o sufixo Error é opcional; nomes de domínio são lidos como exceções
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+"src/pipeline_demo/migrate.py" = ["T201"]
+
+[tool.mypy]
+python_version = "3.15"
+files = ["src"]
+strict = true
+warn_unreachable = true
+pretty = true
