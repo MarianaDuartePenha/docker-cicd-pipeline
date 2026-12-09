@@ -15,11 +15,11 @@ WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY src ./src
 
-# O venv do python:3.15-slim nasce com setuptools antigo (70.3.0, com CVE).
-# Atualizamos dentro do venv porque o upgrade do Python do sistema não o alcança.
+# O venv nasce com pip/setuptools e o pip 26.3 carrega um setuptools 70.3.0
+# vendorizado (CVE-2025-47273). Nada disso é necessário em runtime: removemos.
 RUN python -m venv /opt/venv \
-    && uv pip install --python /opt/venv/bin/python --upgrade "setuptools>=84.1" \
-    && uv pip install --python /opt/venv/bin/python ".[postgres]"
+    && uv pip install --python /opt/venv/bin/python ".[postgres]" \
+    && uv pip uninstall --python /opt/venv/bin/python pip setuptools
 
 # ---------- runtime ----------
 FROM python:3.15-slim AS runtime
@@ -29,13 +29,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PATH="/opt/venv/bin:$PATH"
 
+# O python:3.15-slim traz pip/setuptools e um wheel antigo de setuptools no
+# ensurepip (70.3.0, com CVE). Nada disso é usado em runtime: removemos tudo.
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip setuptools wheel \
-    # O python:3.15-slim traz um wheel antigo de setuptools no ensurepip (70.3.0,
-    # com CVE). Removemos os wheels empacotados; não são usados em runtime.
-    && rm -rf /usr/local/lib/python*/ensurepip/_bundled
+    && rm -rf /usr/local/lib/python*/ensurepip/_bundled \
+    && python -m pip uninstall -y pip setuptools wheel
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 
