@@ -15,7 +15,10 @@ WORKDIR /build
 COPY pyproject.toml README.md ./
 COPY src ./src
 
+# O venv do python:3.15-slim nasce com setuptools antigo (70.3.0, com CVE).
+# Atualizamos dentro do venv porque o upgrade do Python do sistema não o alcança.
 RUN python -m venv /opt/venv \
+    && uv pip install --python /opt/venv/bin/python --upgrade "setuptools>=84.1" \
     && uv pip install --python /opt/venv/bin/python ".[postgres]"
 
 # ---------- runtime ----------
