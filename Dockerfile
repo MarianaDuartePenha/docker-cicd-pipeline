@@ -32,7 +32,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir --upgrade pip setuptools wheel
+    && pip install --no-cache-dir --upgrade pip setuptools wheel \
+    # O python:3.15-slim traz um wheel antigo de setuptools no ensurepip (70.3.0,
+    # com CVE). Removemos os wheels empacotados; não são usados em runtime.
+    && rm -rf /usr/local/lib/python*/ensurepip/_bundled
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 
